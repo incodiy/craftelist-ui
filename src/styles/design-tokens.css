@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+}
+
+:root,
+[data-theme="light"] {
+  --canvas: #FBF8F3;
+  --surface: #FFFFFF;
+  --surface-elevated: #F4EDE3;
+  --border: #E5DACB;
+  --primary: #9A4B26;
+  --primary-hover: #7D3B1D;
+  --on-primary: #FFFFFF;
+  --accent: #C97B2B;
+  --accent-text: #8F5114;
+  --on-accent: #1A0F0A;
+  --text: #231712;
+  --text-muted: #6D5B52;
+  --success: #15803D;
+  --success-bg: #DCFCE7;
+  --warning: #B45309;
+  --warning-bg: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --info: #1D4ED8;
+  --info-bg: #DBEAFE;
+  --glass-bg: rgba(251, 248, 243, 0.78);
+  --glass-border: rgba(154, 75, 38, 0.14);
+}
+
+[data-theme="dark"] {
+  --canvas: #14100E;
+  --surface: #1E1815;
+  --surface-elevated: #2A211D;
+  --border: #3B2F29;
+  --primary: #E0865B;
+  --primary-hover: #EB9A73;
+  --on-primary: #1A0F0A;
+  --accent: #E5A14E;
+  --accent-text: #F2B86B;
+  --on-accent: #1A0F0A;
+  --text: #F6EFE8;
+  --text-muted: #B09E93;
+  --success: #4ADE80;
+  --success-bg: #143322;
+  --warning: #FBBF24;
+  --warning-bg: #3B280D;
+  --danger: #F87171;
+  --danger-bg: #3F1515;
+  --info: #60A5FA;
+  --info-bg: #132642;
+  --glass-bg: rgba(20, 16, 14, 0.78);
+  --glass-border: rgba(224, 134, 91, 0.18);
+}
+
+.glass-selective {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

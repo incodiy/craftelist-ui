@@ -1,0 +1,55 @@
+{
+  "name": "@craftelist/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared React 19 UI primitives, Warm Artisanal Bakery design tokens, and 7 @incodiy/* thin adapters for Craftelist.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles/design-tokens.css": "./src/styles/design-tokens.css"
+  },
+  "files": [
+    "dist",
+    "src/styles"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@incodiy/cavable": "file:../../../packages/cavable",
+    "@incodiy/cavadia": "file:../../../packages/cavadia",
+    "@incodiy/cavaform": "file:../../../packages/cavaform",
+    "@incodiy/cavagate": "file:../../../packages/cavagate",
+    "@incodiy/cavains": "file:../../../packages/cavains",
+    "@incodiy/cavaloc": "file:../../../packages/cavaloc",
+    "@incodiy/cavator": "file:../../../packages/cavator",
+    "dompurify": "^3.2.4",
+    "lucide-react": "^0.475.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.3.6",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
