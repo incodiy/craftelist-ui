@@ -26,6 +26,7 @@ export function CraftMedia({ visibility, tier, ...props }: CraftMediaProps) {
 }
 
 export {
+  FileUploadZone as CraftFileUploadZone,
   MediaPickerModal as CraftMediaPickerModal,
   MediaCard as CraftMediaCard,
   ImageStudioModal as CraftImageStudioModal,
