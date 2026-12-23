@@ -22,6 +22,15 @@ const VALUE_TONE: Record<StatCardTone, string> = {
   danger: "text-[var(--danger-fg)]",
 };
 
+const BAR_TONE: Record<StatCardTone, string> = {
+  neutral: "bg-[var(--text-muted)]",
+  primary: "bg-[var(--primary)]",
+  success: "bg-[var(--success)]",
+  warning: "bg-[var(--warning)]",
+  info: "bg-[var(--info)]",
+  danger: "bg-[var(--danger)]",
+};
+
 export interface StatCardProps {
   label: string;
   value: string | number;
@@ -30,6 +39,10 @@ export interface StatCardProps {
   tone?: StatCardTone;
   active?: boolean;
   loading?: boolean;
+  progress?: number;
+  progressLabel?: string;
+  pulse?: boolean;
+  footer?: ReactNode;
   onClick?: () => void;
   className?: string;
 }
@@ -42,10 +55,16 @@ export function StatCard({
   tone = "neutral",
   active = false,
   loading = false,
+  progress,
+  progressLabel,
+  pulse = false,
+  footer,
   onClick,
   className = "",
 }: StatCardProps) {
   const interactive = typeof onClick === "function";
+  const clampedProgress =
+    typeof progress === "number" ? Math.max(0, Math.min(100, Math.round(progress))) : null;
   const baseClass = [
     "group relative flex w-full flex-col justify-between rounded-2xl border bg-[var(--surface)] p-4 text-left transition-all duration-150",
     "shadow-[0_1px_2px_rgba(35,23,18,0.04),0_4px_12px_rgba(35,23,18,0.03)]",
@@ -63,7 +82,15 @@ export function StatCard({
   const content = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold text-[var(--text-muted)]">{label}</p>
+        <div className="flex items-center gap-1.5">
+          {pulse ? (
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${BAR_TONE[tone]}`} />
+              <span className={`relative inline-flex h-2 w-2 rounded-full ${BAR_TONE[tone]}`} />
+            </span>
+          ) : null}
+          <p className="text-xs font-semibold text-[var(--text-muted)]">{label}</p>
+        </div>
         {icon ? (
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 ${
@@ -86,6 +113,22 @@ export function StatCard({
         {subtitle ? (
           <p className="mt-1 text-[11px] font-medium text-[var(--text-muted)]">{subtitle}</p>
         ) : null}
+        {clampedProgress !== null && !loading ? (
+          <div className="mt-2.5 space-y-1">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${BAR_TONE[tone]}`}
+                style={{ width: `${clampedProgress}%` }}
+              />
+            </div>
+            {progressLabel ? (
+              <p className="text-[10px] font-semibold text-[var(--text-muted)] tabular-nums">
+                {progressLabel}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {footer && !loading ? <div className="mt-2.5">{footer}</div> : null}
       </div>
     </>
   );
