@@ -2,7 +2,7 @@
 export * from "../money/decimal";
 export * from "../security/sanitizeHtml";
 
-// 11 shared primitives (RSC-safe + "use client", zero @incodiy/* bundle weight)
+// Shared primitives (RSC-safe + "use client", zero @incodiy/* bundle weight)
 export * from "./SurfaceCard";
 export * from "./StatusBadge";
 export * from "./SkeletonBlock";
@@ -14,3 +14,8 @@ export * from "./OfflineStatusBanner";
 export * from "./ConfirmDialog";
 export * from "./DynamicMasterSelect";
 export * from "./ThemeToggle";
+export * from "./StatCard";
+export * from "./RowActions";
+export * from "./AppFooter";
+export * from "./UserMenu";
+export * from "./icons";

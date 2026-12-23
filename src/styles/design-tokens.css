@@ -10,6 +10,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
+  --color-primary-fg: var(--primary-fg);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
@@ -17,12 +18,16 @@
   --color-text-muted: var(--text-muted);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
 }
 
 :root,
@@ -34,20 +39,27 @@
   --primary: #9A4B26;
   --primary-hover: #7D3B1D;
   --on-primary: #FFFFFF;
+  --primary-fg: #FFFFFF;
   --accent: #C97B2B;
   --accent-text: #8F5114;
   --on-accent: #1A0F0A;
   --text: #231712;
-  --text-muted: #6D5B52;
+  --text-muted: #5F4E45;
   --success: #15803D;
   --success-bg: #DCFCE7;
+  --success-fg: #14532D;
   --warning: #B45309;
   --warning-bg: #FEF3C7;
+  --warning-fg: #78350F;
   --danger: #B91C1C;
   --danger-bg: #FEE2E2;
+  --danger-fg: #7F1D1D;
   --info: #1D4ED8;
   --info-bg: #DBEAFE;
-  --glass-bg: rgba(251, 248, 243, 0.78);
+  --info-fg: #1E3A8A;
+  --scrollbar-thumb: rgba(154, 75, 38, 0.26);
+  --scrollbar-thumb-hover: #9A4B26;
+  --glass-bg: rgba(251, 248, 243, 0.82);
   --glass-border: rgba(154, 75, 38, 0.14);
 }
 
@@ -59,21 +71,65 @@
   --primary: #E0865B;
   --primary-hover: #EB9A73;
   --on-primary: #1A0F0A;
+  --primary-fg: #1A0F0A;
   --accent: #E5A14E;
   --accent-text: #F2B86B;
   --on-accent: #1A0F0A;
   --text: #F6EFE8;
-  --text-muted: #B09E93;
+  --text-muted: #B8A69B;
   --success: #4ADE80;
   --success-bg: #143322;
+  --success-fg: #86EFAC;
   --warning: #FBBF24;
   --warning-bg: #3B280D;
+  --warning-fg: #FDE68A;
   --danger: #F87171;
   --danger-bg: #3F1515;
+  --danger-fg: #FECACA;
   --info: #60A5FA;
   --info-bg: #132642;
-  --glass-bg: rgba(20, 16, 14, 0.78);
+  --info-fg: #BFDBFE;
+  --scrollbar-thumb: rgba(224, 134, 91, 0.3);
+  --scrollbar-thumb-hover: #E0865B;
+  --glass-bg: rgba(20, 16, 14, 0.82);
   --glass-border: rgba(224, 134, 91, 0.18);
+}
+
+/* Themed floating scrollbars across Firefox and Chromium/WebKit */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 150ms ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+  border-width: 2px;
+}
+
+.scroll-fade {
+  mask-image: linear-gradient(to bottom, transparent 0, black 8px, black calc(100% - 12px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 8px, black calc(100% - 12px), transparent 100%);
 }
 
 .glass-selective {

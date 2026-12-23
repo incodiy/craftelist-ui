@@ -14,6 +14,11 @@ export * from "./primitives/OfflineStatusBanner";
 export * from "./primitives/ConfirmDialog";
 export * from "./primitives/DynamicMasterSelect";
 export * from "./primitives/ThemeToggle";
+export * from "./primitives/StatCard";
+export * from "./primitives/RowActions";
+export * from "./primitives/AppFooter";
+export * from "./primitives/UserMenu";
+export * from "./primitives/icons";
 
 // 7 @incodiy/* thin adapters + env shim (ADR-019)
 export * from "./adapters/env";

@@ -1,0 +1,116 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  AppFooter,
+  RowActions,
+  StatCard,
+  StatusBadge,
+  ThemeToggle,
+  UserMenu,
+} from "../src/primitives";
+
+function luminance(hex: string): number {
+  const clean = hex.replace("#", "");
+  const rgb = [0, 2, 4].map((idx) => {
+    const c = parseInt(clean.slice(idx, idx + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+function contrastRatio(hexA: string, hexB: string): number {
+  const l1 = luminance(hexA);
+  const l2 = luminance(hexB);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function extractTokens(css: string, blockSelector: string): Record<string, string> {
+  const start = css.indexOf(blockSelector);
+  const open = css.indexOf("{", start);
+  const close = css.indexOf("}", open);
+  const body = css.slice(open + 1, close);
+  const map: Record<string, string> = {};
+  for (const m of body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g)) {
+    map[m[1]] = m[2];
+  }
+  return map;
+}
+
+describe("design-tokens WCAG contrast (>= 4.5:1)", () => {
+  const css = readFileSync(resolve(__dirname, "../src/styles/design-tokens.css"), "utf8");
+  const light = extractTokens(css, '[data-theme="light"]');
+  const dark = extractTokens(css, '[data-theme="dark"]');
+
+  it.each([
+    ["light", light],
+    ["dark", dark],
+  ])("passes contrast checks for %s mode", (_mode, t) => {
+    expect(contrastRatio(t["text"], t["surface"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["text-muted"], t["surface"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["primary-fg"], t["primary"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["success-fg"], t["success-bg"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["warning-fg"], t["warning-bg"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["danger-fg"], t["danger-bg"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["info-fg"], t["info-bg"])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("DRY UI polish primitives", () => {
+  it("renders compact icon-only ThemeToggle and toggles aria-pressed", () => {
+    render(<ThemeToggle initialTheme="light" />);
+    const btn = screen.getByRole("button", { name: /mode gelap/i });
+    expect(btn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(btn);
+    expect(screen.getByRole("button", { name: /mode terang/i })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("renders interactive StatCard and fires click handler", () => {
+    const onClick = vi.fn();
+    render(<StatCard label="Menunggu Bayar" value={2} tone="warning" active onClick={onClick} />);
+    const card = screen.getByRole("button", { name: /Menunggu Bayar/i });
+    expect(card).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(card);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders RowActions with View, Edit, and overflow menu closing on Escape", () => {
+    const onView = vi.fn();
+    const onEdit = vi.fn();
+    const onVoid = vi.fn();
+    render(
+      <RowActions
+        onView={onView}
+        onEdit={onEdit}
+        overflowItems={[{ id: "void", label: "Void Pesanan", danger: true, onSelect: onVoid }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Lihat detail/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Edit$/i }));
+    expect(onView).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: /Aksi lainnya/i }));
+    expect(screen.getByRole("menuitem", { name: /Void Pesanan/i })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menuitem", { name: /Void Pesanan/i })).not.toBeInTheDocument();
+  });
+
+  it("renders UserMenu dropdown and triggers logout", () => {
+    const onLogout = vi.fn();
+    render(<UserMenu initials="OW" email="owner@ovenibu.demo.local" roleLabel="OWNER" onLogout={onLogout} />);
+    fireEvent.click(screen.getByRole("button", { name: /Menu akun/i }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Keluar/i }));
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders AppFooter with honest API status and StatusBadge with dot", () => {
+    render(<AppFooter appName="Craftelist" version="0.1.0" apiStatus="online" />);
+    expect(screen.getByText("API Online")).toBeInTheDocument();
+    expect(screen.getByText("v0.1.0")).toBeInTheDocument();
+
+    render(<StatusBadge label="Menunggu Bayar" tone="warning" dot />);
+    expect(screen.getByText("Menunggu Bayar")).toBeInTheDocument();
+  });
+});
