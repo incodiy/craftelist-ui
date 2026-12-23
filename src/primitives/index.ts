@@ -18,4 +18,5 @@ export * from "./StatCard";
 export * from "./RowActions";
 export * from "./AppFooter";
 export * from "./UserMenu";
+export * from "./CraftSelect";
 export * from "./icons";
