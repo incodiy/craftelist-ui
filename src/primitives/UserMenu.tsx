@@ -14,6 +14,7 @@ export interface UserMenuItem {
 export interface UserMenuProps {
   initials: string;
   email: string;
+  displayName?: string;
   roleLabel?: string;
   tenantLabel?: string;
   menuItems?: UserMenuItem[];
@@ -27,6 +28,7 @@ export interface UserMenuProps {
 export function UserMenu({
   initials,
   email,
+  displayName,
   roleLabel,
   tenantLabel,
   menuItems = [],
@@ -38,6 +40,7 @@ export function UserMenu({
 }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const primaryLabel = displayName || email;
 
   useEffect(() => {
     if (!open) return;
@@ -59,21 +62,29 @@ export function UserMenu({
 
   return (
     <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`Menu akun ${email}`}
-        title={email}
-        className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/12 text-xs font-bold text-[var(--primary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary)]/20 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-      >
-        {initials}
-        <span
-          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface)] bg-[var(--success)]"
-          aria-hidden="true"
-        />
-      </button>
+      <div className="relative h-9 w-9 shrink-0">
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`Menu akun ${primaryLabel}`}
+          title={primaryLabel}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/12 text-xs font-bold text-[var(--primary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary)]/20 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        >
+          {initials}
+        </button>
+        <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center">
+          <span
+            className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"
+            aria-hidden="true"
+          />
+          <span
+            className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-[var(--surface)] bg-emerald-500"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
 
       {open ? (
         <div
@@ -81,7 +92,7 @@ export function UserMenu({
           className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_16px_40px_rgba(35,23,18,0.18)]"
         >
           <div className="mb-1.5 rounded-xl bg-[var(--surface-elevated)]/70 p-2.5">
-            <p className="truncate text-xs font-bold text-[var(--text)]">{email}</p>
+            <p className="truncate text-xs font-bold text-[var(--text)]">{primaryLabel}</p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
               {roleLabel ? (
                 <span className="rounded-md bg-[var(--primary)]/12 px-1.5 py-0.5 text-[var(--primary)]">
