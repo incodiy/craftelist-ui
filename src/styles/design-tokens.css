@@ -139,6 +139,54 @@
   border: 1px solid var(--glass-border);
 }
 
+/* Global pointer cursor & subtle glass-shine sweep on hover for buttons */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href][class*="rounded"] {
+  cursor: pointer;
+}
+
+button:not(:disabled),
+a[href][class*="inline-flex"][class*="rounded"] {
+  position: relative;
+  overflow: hidden;
+}
+
+button:not(:disabled)::after,
+a[href][class*="inline-flex"][class*="rounded"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] button:not(:disabled)::after,
+[data-theme="dark"] a[href][class*="inline-flex"][class*="rounded"]::after {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 80%
+  );
+}
+
+button:not(:disabled):hover::after,
+a[href][class*="inline-flex"][class*="rounded"]:hover::after {
+  transform: translateX(120%) skewX(-18deg);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
