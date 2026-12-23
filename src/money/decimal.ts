@@ -65,6 +65,16 @@ export function formatRupiah(value: DecimalString): string {
   return parsed.negative && !isZero ? `-Rp ${formatted}` : `Rp ${formatted}`;
 }
 
+/**
+ * Null-safe wrapper over `formatRupiah` for UI display (zero floating-point arithmetic).
+ */
+export function formatIdr(value?: DecimalString | null): string {
+  if (value === null || value === undefined || value.trim() === "") {
+    return "Rp 0";
+  }
+  return formatRupiah(value);
+}
+
 export function formatGram(value: DecimalString, decimals = 1): string {
   const parsed = parseDecimalString(value);
   const rounded = roundFractionHalfUp(parsed.integerPart, parsed.fractionPart, decimals);

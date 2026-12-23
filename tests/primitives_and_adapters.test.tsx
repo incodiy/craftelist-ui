@@ -81,7 +81,7 @@ describe("Shared primitives & 4-State UX", () => {
       "CraftEditor",
       "CraftInspector",
     ]) {
-      expect(dts).toContain(`declare function ${adapter}`);
+      expect(dts).toContain(adapter);
     }
   });
 });

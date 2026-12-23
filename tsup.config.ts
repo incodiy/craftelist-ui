@@ -4,6 +4,8 @@ export default defineConfig({
   entry: {
     index: "src/index.ts",
     primitives: "src/primitives/index.ts",
+    table: "src/adapters/CraftTable.tsx",
+    payment: "src/adapters/CraftPayment.tsx",
   },
   format: ["esm", "cjs"],
   dts: true,
