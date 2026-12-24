@@ -1,5 +1,6 @@
 // Shared Lucide icon re-exports (DRY single dependency via @craftelist/ui)
 export {
+  ArrowLeft,
   Check,
   Clock,
   CreditCard,
@@ -9,6 +10,7 @@ export {
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   User,
   Users,
   Wallet,
