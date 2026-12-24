@@ -17,6 +17,7 @@ export interface CraftSelectProps {
   options: CraftSelectOption[];
   placeholder?: string;
   disabled?: boolean;
+  placement?: "auto" | "top" | "bottom";
   onChange: (value: string) => void;
   className?: string;
 }
@@ -28,11 +29,28 @@ export function CraftSelect({
   options,
   placeholder = "Pilih opsi...",
   disabled = false,
+  placement = "auto",
   onChange,
   className = "",
 }: CraftSelectProps) {
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(placement === "top");
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const handleToggle = () => {
+    setOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        if (placement === "top") setOpenUp(true);
+        else if (placement === "bottom") setOpenUp(false);
+        else if (rootRef.current && typeof window !== "undefined") {
+          const rect = rootRef.current.getBoundingClientRect();
+          setOpenUp(window.innerHeight - rect.bottom < 220 && rect.top > 220);
+        }
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -68,7 +86,7 @@ export function CraftSelect({
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={handleToggle}
         className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border bg-[var(--surface)] px-3.5 py-2 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/25 disabled:cursor-not-allowed disabled:opacity-50 ${
           open
             ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/15"
@@ -89,7 +107,9 @@ export function CraftSelect({
       {open ? (
         <div
           role="listbox"
-          className="absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 p-1.5 shadow-[0_12px_32px_rgba(35,23,18,0.16)] backdrop-blur-md space-y-0.5"
+          className={`absolute left-0 right-0 z-50 max-h-60 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 p-1.5 shadow-[0_12px_32px_rgba(35,23,18,0.16)] backdrop-blur-md space-y-0.5 ${
+            openUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
+          }`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
