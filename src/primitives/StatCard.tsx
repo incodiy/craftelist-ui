@@ -66,13 +66,12 @@ export function StatCard({
   const clampedProgress =
     typeof progress === "number" ? Math.max(0, Math.min(100, Math.round(progress))) : null;
   const baseClass = [
-    "group relative flex w-full flex-col justify-between rounded-2xl border bg-[var(--surface)] p-4 text-left transition-all duration-150",
-    "shadow-[0_1px_2px_rgba(35,23,18,0.04),0_4px_12px_rgba(35,23,18,0.03)]",
+    "group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-left transition-all duration-200",
     active
-      ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/25"
-      : "border-[var(--border)]",
+      ? "border-[var(--primary)]/45 bg-[color-mix(in_srgb,var(--primary)_4%,var(--surface))] shadow-[0_6px_20px_rgba(154,75,38,0.09)]"
+      : "border-[var(--border)]/80 bg-[var(--surface)] shadow-[0_1px_2px_rgba(35,23,18,0.03)]",
     interactive
-      ? "cursor-pointer hover:-translate-y-0.5 hover:border-[var(--primary)]/50 hover:shadow-[0_8px_24px_rgba(35,23,18,0.08)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+      ? "cursor-pointer hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-[0_8px_22px_rgba(35,23,18,0.07)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/35"
       : "",
     className,
   ]
@@ -81,7 +80,13 @@ export function StatCard({
 
   const content = (
     <>
-      <div className="flex items-start justify-between gap-3">
+      {active ? (
+        <span
+          className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${BAR_TONE[tone]}`}
+          aria-hidden="true"
+        />
+      ) : null}
+      <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-center gap-1.5">
           {pulse ? (
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -93,7 +98,7 @@ export function StatCard({
         </div>
         {icon ? (
           <span
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 ${
               interactive ? "group-hover:scale-105" : ""
             } ${ICON_TONE[tone]}`}
             aria-hidden="true"
@@ -102,19 +107,19 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      <div className="mt-2.5">
+      <div className="mt-2">
         {loading ? (
           <div className="h-7 w-24 animate-pulse rounded-lg bg-[var(--surface-elevated)]" />
         ) : (
-          <p className={`font-mono text-2xl font-bold tracking-tight tabular-nums ${VALUE_TONE[tone]}`}>
+          <p className={`font-mono text-2xl font-bold leading-tight tracking-tight tabular-nums ${VALUE_TONE[tone]}`}>
             {value}
           </p>
         )}
         {subtitle ? (
-          <p className="mt-1 text-[11px] font-medium text-[var(--text-muted)]">{subtitle}</p>
+          <p className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">{subtitle}</p>
         ) : null}
         {clampedProgress !== null && !loading ? (
-          <div className="mt-2.5 space-y-1">
+          <div className="mt-2 space-y-1">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${BAR_TONE[tone]}`}
@@ -128,7 +133,7 @@ export function StatCard({
             ) : null}
           </div>
         ) : null}
-        {footer && !loading ? <div className="mt-2.5">{footer}</div> : null}
+        {footer && !loading ? <div className="mt-2">{footer}</div> : null}
       </div>
     </>
   );

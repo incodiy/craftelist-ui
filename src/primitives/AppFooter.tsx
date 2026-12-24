@@ -35,7 +35,7 @@ export function AppFooter({
   const linkClass = "text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--text)]";
 
   return (
-    <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)]/70 px-[clamp(1rem,2.5vw,3rem)] py-3.5">
+    <footer className="mt-auto flex min-h-[52px] shrink-0 items-center border-t border-[var(--border)] bg-[var(--surface)]/80 px-[clamp(1rem,2.5vw,3rem)] py-2.5">
       <div className="mx-auto flex w-full max-w-[1920px] flex-col items-start justify-between gap-2 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-semibold text-[var(--text)]">{appName}</span>
