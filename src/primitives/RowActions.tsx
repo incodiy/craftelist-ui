@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, MoreHorizontal, Pencil } from "lucide-react";
+import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export interface RowOverflowItem {
@@ -21,6 +21,10 @@ export interface RowActionsProps {
   editLabel?: string;
   editDisabled?: boolean;
   editDisabledReason?: string;
+  onDelete?: () => void;
+  deleteLabel?: string;
+  deleteDisabled?: boolean;
+  deleteDisabledReason?: string;
   overflowItems?: RowOverflowItem[];
 }
 
@@ -32,6 +36,10 @@ export function RowActions({
   editLabel = "Edit",
   editDisabled = false,
   editDisabledReason,
+  onDelete,
+  deleteLabel = "Hapus",
+  deleteDisabled = false,
+  deleteDisabledReason,
   overflowItems = [],
 }: RowActionsProps) {
   const [open, setOpen] = useState(false);
@@ -84,6 +92,19 @@ export function RowActions({
           className={iconBtnClass}
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      ) : null}
+
+      {onDelete ? (
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={deleteDisabled}
+          title={deleteDisabled && deleteDisabledReason ? deleteDisabledReason : deleteLabel}
+          aria-label={deleteDisabled && deleteDisabledReason ? deleteDisabledReason : deleteLabel}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--danger)]/35 bg-[var(--danger-bg)]/50 text-[var(--danger-fg)] transition hover:border-[var(--danger)]/60 hover:bg-[var(--danger-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--danger)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ) : null}
 
