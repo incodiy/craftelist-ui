@@ -23,6 +23,11 @@
       "import": "./dist/table.js",
       "require": "./dist/table.cjs"
     },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "import": "./dist/media.js",
+      "require": "./dist/media.cjs"
+    },
     "./payment": {
       "types": "./dist/payment.d.ts",
       "import": "./dist/payment.js",
