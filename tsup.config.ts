@@ -7,6 +7,7 @@ export default defineConfig({
     table: "src/adapters/CraftTable.tsx",
     media: "src/adapters/CraftMedia.tsx",
     payment: "src/adapters/CraftPayment.tsx",
+    location: "src/adapters/CraftLocation.tsx",
   },
   format: ["esm", "cjs"],
   dts: true,

@@ -33,6 +33,11 @@
       "import": "./dist/payment.js",
       "require": "./dist/payment.cjs"
     },
+    "./location": {
+      "types": "./dist/location.d.ts",
+      "import": "./dist/location.js",
+      "require": "./dist/location.cjs"
+    },
     "./styles/design-tokens.css": "./src/styles/design-tokens.css"
   },
   "files": [
