@@ -175,7 +175,7 @@ export function InfoTooltip({
 
   return (
     <span
-      className="inline-flex items-center align-middle"
+      className="inline-flex max-w-full min-w-0 items-center align-middle"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
@@ -190,7 +190,7 @@ export function InfoTooltip({
         onBlur={() => setOpen(false)}
         aria-label={title ? `Penjelasan: ${title}` : "Lihat penjelasan"}
         aria-expanded={open}
-        className="inline-flex cursor-help items-center gap-1 rounded-md text-left focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/50"
+        className="inline-flex max-w-full min-w-0 cursor-help items-center gap-1 rounded-md text-left focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/50"
       >
         {children ?? (
           <HelpCircle

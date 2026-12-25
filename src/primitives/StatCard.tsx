@@ -42,6 +42,7 @@ export interface StatCardProps {
   progress?: number;
   progressLabel?: string;
   pulse?: boolean;
+  compact?: boolean;
   footer?: ReactNode;
   onClick?: () => void;
   className?: string;
@@ -58,6 +59,7 @@ export function StatCard({
   progress,
   progressLabel,
   pulse = false,
+  compact = false,
   footer,
   onClick,
   className = "",
@@ -66,7 +68,9 @@ export function StatCard({
   const clampedProgress =
     typeof progress === "number" ? Math.max(0, Math.min(100, Math.round(progress))) : null;
   const baseClass = [
-    "group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-left transition-all duration-200",
+    compact
+      ? "group relative flex w-full flex-col justify-between overflow-hidden rounded-xl border p-2.5 text-left transition-all duration-200"
+      : "group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-left transition-all duration-200",
     active
       ? "border-[var(--primary)]/45 bg-[color-mix(in_srgb,var(--primary)_4%,var(--surface))] shadow-[0_6px_20px_rgba(154,75,38,0.09)]"
       : "border-[var(--border)]/80 bg-[var(--surface)] shadow-[0_1px_2px_rgba(35,23,18,0.03)]",
@@ -94,7 +98,15 @@ export function StatCard({
               <span className={`relative inline-flex h-2 w-2 rounded-full ${BAR_TONE[tone]}`} />
             </span>
           ) : null}
-          <p className="text-xs font-semibold text-[var(--text-muted)]">{label}</p>
+          <p
+            className={
+              compact
+                ? "text-[11px] font-semibold leading-tight text-[var(--text-muted)]"
+                : "text-xs font-semibold text-[var(--text-muted)]"
+            }
+          >
+            {label}
+          </p>
         </div>
         {icon ? (
           <span
@@ -107,11 +119,15 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      <div className="mt-2">
+      <div className={compact ? "mt-1" : "mt-2"}>
         {loading ? (
-          <div className="h-7 w-24 animate-pulse rounded-lg bg-[var(--surface-elevated)]" />
+          <div className={compact ? "h-6 w-16 animate-pulse rounded-lg bg-[var(--surface-elevated)]" : "h-7 w-24 animate-pulse rounded-lg bg-[var(--surface-elevated)]"} />
         ) : (
-          <p className={`font-mono text-2xl font-bold leading-tight tracking-tight tabular-nums ${VALUE_TONE[tone]}`}>
+          <p
+            className={`font-mono font-bold leading-tight tracking-tight tabular-nums ${
+              compact ? "text-lg" : "text-2xl"
+            } ${VALUE_TONE[tone]}`}
+          >
             {value}
           </p>
         )}

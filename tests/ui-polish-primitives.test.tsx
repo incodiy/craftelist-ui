@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AppFooter,
   ContextualGuideBanner,
+  GuideAutoCollapseContext,
   InfoTooltip,
   RowActions,
   StatCard,
@@ -133,12 +134,12 @@ describe("DRY UI polish primitives", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("renders ContextualGuideBanner compact mode with stacked guide items", () => {
+  it("renders ContextualGuideBanner compact mode with stacked guide items and hover title tooltip", () => {
     render(
       <ContextualGuideBanner
         storageKey="test-compact"
-        title="Panduan Ringkas"
-        summary="Ringkasan singkat."
+        title="Panduan Ringkas Sangat Panjang"
+        summary="Ringkasan singkat cara membaca data."
         compact
         defaultOpen
         items={[
@@ -149,5 +150,31 @@ describe("DRY UI polish primitives", () => {
     );
     expect(screen.getByText("Item A")).toBeInTheDocument();
     expect(screen.getByText("Item B")).toBeInTheDocument();
+    const titleTrigger = screen.getByRole("button", { name: /Penjelasan: Panduan Ringkas Sangat Panjang/i });
+    fireEvent.mouseEnter(titleTrigger);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Ringkasan singkat cara membaca data.");
+  });
+
+  it("auto-collapses ContextualGuideBanner via GuideAutoCollapseContext and lets user override manually", () => {
+    render(
+      <GuideAutoCollapseContext.Provider value={false}>
+        <ContextualGuideBanner
+          storageKey="test-auto"
+          title="Panduan Otomatis"
+          summary="Isi panduan."
+          compact
+          items={[{ term: "Term X", description: "Desc X" }]}
+        />
+      </GuideAutoCollapseContext.Provider>,
+    );
+    expect(screen.queryByText("Term X")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Tampilkan Panduan Otomatis/i }));
+    expect(screen.getByText("Term X")).toBeInTheDocument();
+  });
+
+  it("renders compact StatCard cleanly", () => {
+    render(<StatCard compact label="Total Peringatan" value={8} tone="danger" />);
+    expect(screen.getByText("Total Peringatan")).toBeInTheDocument();
+    expect(screen.getByText("8")).toBeInTheDocument();
   });
 });
