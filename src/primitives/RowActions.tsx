@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, History, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export interface RowOverflowItem {
@@ -17,6 +17,8 @@ export interface RowActionsProps {
   primaryAction?: ReactNode;
   onView?: () => void;
   viewLabel?: string;
+  onHistory?: () => void;
+  historyLabel?: string;
   onEdit?: () => void;
   editLabel?: string;
   editDisabled?: boolean;
@@ -32,6 +34,8 @@ export function RowActions({
   primaryAction,
   onView,
   viewLabel = "Lihat detail",
+  onHistory,
+  historyLabel = "Riwayat perubahan & pembayaran",
   onEdit,
   editLabel = "Edit",
   editDisabled = false,
@@ -79,6 +83,18 @@ export function RowActions({
           className={iconBtnClass}
         >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      ) : null}
+
+      {onHistory ? (
+        <button
+          type="button"
+          onClick={onHistory}
+          title={historyLabel}
+          aria-label={historyLabel}
+          className={iconBtnClass}
+        >
+          <History className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ) : null}
 
