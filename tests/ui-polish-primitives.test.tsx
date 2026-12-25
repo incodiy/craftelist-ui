@@ -4,6 +4,8 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppFooter,
+  ContextualGuideBanner,
+  InfoTooltip,
   RowActions,
   StatCard,
   StatusBadge,
@@ -112,5 +114,40 @@ describe("DRY UI polish primitives", () => {
 
     render(<StatusBadge label="Menunggu Bayar" tone="warning" dot />);
     expect(screen.getByText("Menunggu Bayar")).toBeInTheDocument();
+  });
+
+  it("portals InfoTooltip into document.body and closes on Escape", () => {
+    render(
+      <InfoTooltip
+        align="right"
+        title="Ringkasan Pembayaran"
+        content="Total tagihan dibandingkan nominal yang sudah dibayar."
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: /Ringkasan Pembayaran/i });
+    fireEvent.mouseEnter(trigger);
+    const tip = screen.getByRole("tooltip");
+    expect(tip.parentElement).toBe(document.body);
+    expect(tip).toHaveTextContent("Total tagihan dibandingkan nominal yang sudah dibayar.");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("renders ContextualGuideBanner compact mode with stacked guide items", () => {
+    render(
+      <ContextualGuideBanner
+        storageKey="test-compact"
+        title="Panduan Ringkas"
+        summary="Ringkasan singkat."
+        compact
+        defaultOpen
+        items={[
+          { term: "Item A", description: "Deskripsi A" },
+          { term: "Item B", description: "Deskripsi B" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Item A")).toBeInTheDocument();
+    expect(screen.getByText("Item B")).toBeInTheDocument();
   });
 });

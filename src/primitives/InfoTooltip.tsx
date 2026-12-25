@@ -1,7 +1,15 @@
 "use client";
 
 import { HelpCircle } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 
 export interface InfoTooltipProps {
   title?: string;
@@ -11,9 +19,21 @@ export interface InfoTooltipProps {
   widthClass?: string;
 }
 
+interface TooltipCoords {
+  top: number;
+  left: number;
+  arrowLeft: number;
+  placement: "top" | "bottom";
+  ready: boolean;
+}
+
+const VIEWPORT_MARGIN = 12;
+const TRIGGER_GAP = 10;
+
 /**
- * Accessible hover/focus/tap popover tooltip to clarify business definitions,
- * units, and calculation formulas inline without cluttering table layouts.
+ * Accessible portal-based popover tooltip rendered into `document.body` so it never
+ * clips inside overflow-scrolled tables or sticky headers. Auto-flips top/bottom and
+ * clamps horizontally within the viewport.
  */
 export function InfoTooltip({
   title,
@@ -23,41 +43,144 @@ export function InfoTooltip({
   widthClass = "w-72",
 }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLSpanElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [coords, setCoords] = useState<TooltipCoords>({
+    top: -9999,
+    left: -9999,
+    arrowLeft: 14,
+    placement: "top",
+    ready: false,
+  });
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    setMounted(true);
+  }, []);
+
+  const updatePosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    const tip = tipRef.current;
+    if (!trigger || !tip) return;
+
+    const tr = trigger.getBoundingClientRect();
+    const tipW = tip.offsetWidth || 288;
+    const tipH = tip.offsetHeight || 64;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let placement: "top" | "bottom" = "top";
+    let top = tr.top - tipH - TRIGGER_GAP;
+    if (top < VIEWPORT_MARGIN && vh - tr.bottom - TRIGGER_GAP >= tipH + VIEWPORT_MARGIN) {
+      placement = "bottom";
+      top = tr.bottom + TRIGGER_GAP;
+    } else if (top < VIEWPORT_MARGIN) {
+      top = Math.max(VIEWPORT_MARGIN, Math.min(vh - tipH - VIEWPORT_MARGIN, tr.bottom + TRIGGER_GAP));
+      placement = top >= tr.bottom ? "bottom" : "top";
+    }
+
+    const triggerCenterX = tr.left + tr.width / 2;
+    let left: number;
+    if (align === "right") {
+      left = tr.right - tipW;
+    } else if (align === "left") {
+      left = tr.left;
+    } else {
+      left = triggerCenterX - tipW / 2;
+    }
+    left = Math.max(VIEWPORT_MARGIN, Math.min(vw - tipW - VIEWPORT_MARGIN, left));
+
+    const arrowLeft = Math.max(14, Math.min(tipW - 14, triggerCenterX - left));
+
+    setCoords({ top, left, arrowLeft, placement, ready: true });
+  }, [align]);
+
+  useLayoutEffect(() => {
+    if (!open || !mounted) return;
+    updatePosition();
+  }, [open, mounted, updatePosition, title, content]);
+
+  useEffect(() => {
+    if (!open) {
+      setCoords((prev) => ({ ...prev, ready: false }));
+      return;
+    }
     const onOutside = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target) || tipRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
+    const onScroll = () => setOpen(false);
+    const onResize = () => updatePosition();
+
     document.addEventListener("mousedown", onOutside);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", onResize);
     return () => {
       document.removeEventListener("mousedown", onOutside);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onResize);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
-  const posClass =
-    align === "right"
-      ? "right-0"
-      : align === "left"
-        ? "left-0"
-        : "left-1/2 -translate-x-1/2";
+  const tooltipNode =
+    open && mounted
+      ? createPortal(
+          <div
+            ref={tipRef}
+            role="tooltip"
+            onClick={(e) => e.stopPropagation()}
+            onMouseEnter={() => setOpen(true)}
+            onMouseLeave={() => setOpen(false)}
+            style={{
+              position: "fixed",
+              top: `${coords.top}px`,
+              left: `${coords.left}px`,
+              zIndex: 9999,
+              opacity: coords.ready ? 1 : 0,
+              transform: coords.ready
+                ? "translateY(0)"
+                : coords.placement === "top"
+                  ? "translateY(4px)"
+                  : "translateY(-4px)",
+              transition: "opacity 140ms ease, transform 140ms ease",
+            }}
+            className={`${widthClass} max-w-[calc(100vw-24px)] rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3 text-left text-xs font-normal leading-relaxed text-[var(--text)] shadow-[0_18px_44px_rgba(0,0,0,0.45)]`}
+          >
+            <span
+              aria-hidden="true"
+              style={{ left: `${coords.arrowLeft}px` }}
+              className={`absolute h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-[var(--border)] bg-[var(--surface-elevated)] ${
+                coords.placement === "top"
+                  ? "-bottom-[6px] border-b border-r"
+                  : "-top-[6px] border-l border-t"
+              }`}
+            />
+            {title ? (
+              <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
+                {title}
+              </span>
+            ) : null}
+            <span className="block text-[var(--text-muted)]">{content}</span>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <span
-      ref={wrapRef}
-      className="relative inline-flex items-center align-middle"
+      className="inline-flex items-center align-middle"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
       <button
+        ref={triggerRef}
         type="button"
         onClick={(e) => {
           e.stopPropagation();
@@ -76,21 +199,7 @@ export function InfoTooltip({
           />
         )}
       </button>
-
-      {open ? (
-        <span
-          role="tooltip"
-          onClick={(e) => e.stopPropagation()}
-          className={`pointer-events-auto absolute bottom-full z-50 mb-2 ${posClass} ${widthClass} rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3 text-left text-xs font-normal leading-relaxed text-[var(--text)] shadow-[0_16px_40px_rgba(0,0,0,0.4)]`}
-        >
-          {title ? (
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
-              {title}
-            </span>
-          ) : null}
-          <span className="block text-[var(--text-muted)]">{content}</span>
-        </span>
-      ) : null}
+      {tooltipNode}
     </span>
   );
 }

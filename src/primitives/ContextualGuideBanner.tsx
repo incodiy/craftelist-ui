@@ -14,6 +14,7 @@ export interface ContextualGuideBannerProps {
   summary: string;
   items?: ContextualGuideItem[];
   defaultOpen?: boolean;
+  compact?: boolean;
   extra?: ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function ContextualGuideBanner({
   summary,
   items = [],
   defaultOpen = true,
+  compact = false,
   extra,
 }: ContextualGuideBannerProps) {
   const fullKey = `craftelist:guide:${storageKey}`;
@@ -60,7 +62,7 @@ export function ContextualGuideBanner({
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 text-left"
+        className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)]/15 text-[var(--primary)]">
@@ -78,7 +80,7 @@ export function ContextualGuideBanner({
         <div className="mt-3 space-y-2.5 border-t border-[var(--border)]/60 pt-3 text-xs leading-relaxed text-[var(--text-muted)]">
           <p className="text-[var(--text)]/90">{summary}</p>
           {items.length > 0 ? (
-            <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+            <div className={compact ? "space-y-2" : "grid gap-2 md:grid-cols-2 lg:grid-cols-3"}>
               {items.map((it) => (
                 <div
                   key={it.term}
