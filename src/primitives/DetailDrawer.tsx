@@ -11,12 +11,14 @@ export interface DetailDrawerProps {
   badge?: ReactNode;
   footer?: ReactNode;
   maxWidthClass?: string;
+  variant?: "modal" | "drawer";
   children: ReactNode;
 }
 
 /**
- * Accessible slide-over detail drawer used across tables to inspect full record details
+ * Accessible detail overlay used across tables to inspect full record details
  * and relational lineage without navigating away from list context.
+ * Defaults to a centered modal popup (`variant="modal"`); also supports slide-over drawer.
  */
 export function DetailDrawer({
   open,
@@ -25,7 +27,8 @@ export function DetailDrawer({
   subtitle,
   badge,
   footer,
-  maxWidthClass = "max-w-2xl",
+  maxWidthClass = "max-w-3xl",
+  variant = "modal",
   children,
 }: DetailDrawerProps) {
   useEffect(() => {
@@ -44,21 +47,31 @@ export function DetailDrawer({
 
   if (!open) return null;
 
+  const isDrawer = variant === "drawer";
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div
+      className={`fixed inset-0 z-50 flex ${
+        isDrawer ? "justify-end" : "items-center justify-center p-4 sm:p-6"
+      }`}
+    >
       <button
         type="button"
         aria-label="Tutup panel detail"
         onClick={onClose}
-        className="fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-[2px] transition-opacity"
       />
-      <aside
+      <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-10 flex h-full w-full ${maxWidthClass} flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-[0_24px_64px_rgba(0,0,0,0.45)]`}
+        className={`relative z-10 flex w-full ${maxWidthClass} flex-col border border-[var(--border)] bg-[var(--surface)] shadow-[0_28px_72px_rgba(0,0,0,0.55)] ${
+          isDrawer
+            ? "h-full border-y-0 border-r-0"
+            : "craft-modal-enter max-h-[88vh] overflow-hidden rounded-2xl"
+        }`}
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 px-5 py-4">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-elevated)]/70 px-5 py-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="truncate text-base font-bold text-[var(--text)]">{title}</h2>
@@ -70,7 +83,7 @@ export function DetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup detail"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition hover:border-[var(--primary)]/50 hover:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition hover:border-[var(--primary)]/50 hover:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -79,11 +92,11 @@ export function DetailDrawer({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
 
         {footer ? (
-          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface-elevated)]/60 px-5 py-3.5">
+          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface-elevated)]/70 px-5 py-3.5">
             {footer}
           </footer>
         ) : null}
-      </aside>
+      </div>
     </div>
   );
 }
