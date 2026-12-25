@@ -19,4 +19,8 @@ export * from "./RowActions";
 export * from "./AppFooter";
 export * from "./UserMenu";
 export * from "./CraftSelect";
+export * from "./DetailDrawer";
+export * from "./InfoTooltip";
+export * from "./ItemThumbnail";
+export * from "./ContextualGuideBanner";
 export * from "./icons";
