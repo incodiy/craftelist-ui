@@ -139,21 +139,21 @@
   border: 1px solid var(--glass-border);
 }
 
-/* Global pointer cursor & subtle glass-shine sweep on hover for buttons */
-button:not(:disabled),
+/* Global pointer cursor & subtle glass-shine sweep on hover for regular buttons */
+button:not(:disabled):not([data-modal-backdrop]),
 [role="button"]:not([aria-disabled="true"]),
 a[href][class*="rounded"] {
   cursor: pointer;
 }
 
-button:not(:disabled),
-a[href][class*="inline-flex"][class*="rounded"] {
+button:not(:disabled):not(.fixed):not(.absolute):not(.sticky):not([data-modal-backdrop]),
+a[href][class*="inline-flex"][class*="rounded"]:not(.fixed):not(.absolute):not(.sticky) {
   position: relative;
   overflow: hidden;
 }
 
-button:not(:disabled)::after,
-a[href][class*="inline-flex"][class*="rounded"]::after {
+button:not(:disabled):not(.fixed):not(.absolute):not(.sticky):not([data-modal-backdrop])::after,
+a[href][class*="inline-flex"][class*="rounded"]:not(.fixed):not(.absolute):not(.sticky)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -168,8 +168,8 @@ a[href][class*="inline-flex"][class*="rounded"]::after {
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-theme="dark"] button:not(:disabled)::after,
-[data-theme="dark"] a[href][class*="inline-flex"][class*="rounded"]::after {
+[data-theme="dark"] button:not(:disabled):not(.fixed):not(.absolute):not(.sticky):not([data-modal-backdrop])::after,
+[data-theme="dark"] a[href][class*="inline-flex"][class*="rounded"]:not(.fixed):not(.absolute):not(.sticky)::after {
   background: linear-gradient(
     115deg,
     transparent 20%,
@@ -178,8 +178,8 @@ a[href][class*="inline-flex"][class*="rounded"]::after {
   );
 }
 
-button:not(:disabled):hover::after,
-a[href][class*="inline-flex"][class*="rounded"]:hover::after {
+button:not(:disabled):not(.fixed):not(.absolute):not(.sticky):not([data-modal-backdrop]):hover::after,
+a[href][class*="inline-flex"][class*="rounded"]:not(.fixed):not(.absolute):not(.sticky):hover::after {
   transform: translateX(120%) skewX(-18deg);
 }
 

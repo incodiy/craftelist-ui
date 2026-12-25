@@ -200,8 +200,11 @@ describe("DRY UI polish primitives", () => {
     expect(dialogs).toHaveLength(2);
     for (const dlg of dialogs) {
       expect(dlg.parentElement?.parentElement).toBe(document.body);
-      const backdrop = dlg.parentElement?.querySelector("button");
-      expect(backdrop?.className).toContain("backdrop-blur-sm");
+      const backdrop = dlg.parentElement?.querySelector("[data-modal-backdrop]") as HTMLElement | null;
+      expect(backdrop).not.toBeNull();
+      expect(backdrop?.tagName).toBe("DIV");
+      expect(backdrop?.className).toContain("fixed");
+      expect(backdrop?.style.backdropFilter).toContain("blur(12px)");
     }
   });
 });

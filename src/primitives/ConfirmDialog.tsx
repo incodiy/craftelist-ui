@@ -57,12 +57,17 @@ export function ConfirmDialog({
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-      <button
-        type="button"
-        aria-label="Tutup dialog konfirmasi"
-        disabled={loading}
-        onClick={onCancel}
-        className="fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-sm transition-opacity"
+      <div
+        aria-hidden="true"
+        data-modal-backdrop=""
+        onClick={() => {
+          if (!loading) onCancel();
+        }}
+        style={{
+          backdropFilter: "blur(12px) saturate(120%)",
+          WebkitBackdropFilter: "blur(12px) saturate(120%)",
+        }}
+        className="fixed inset-0 cursor-pointer bg-black/45 transition-opacity"
       />
       <div
         role="dialog"
