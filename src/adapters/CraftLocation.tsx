@@ -17,8 +17,8 @@ export type CraftLocationProps = LocationPickerProps & {
 export function CraftLocation({ tier, ...props }: CraftLocationProps) {
   const resolvedTier = readCavaTier("NEXT_PUBLIC_CAVALOC_TIER", tier);
   return (
-    <div data-location-tier={resolvedTier}>
-      <LocationPicker {...props} />
+    <div data-location-tier={resolvedTier} className="craft-location-shell">
+      <LocationPicker {...props} tier={resolvedTier} />
     </div>
   );
 }

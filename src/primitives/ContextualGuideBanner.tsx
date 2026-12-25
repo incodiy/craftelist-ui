@@ -126,7 +126,13 @@ export function ContextualGuideBanner({
         >
           <p className="text-[var(--text)]/90">{summary}</p>
           {items.length > 0 ? (
-            <div className={compact ? "space-y-2" : "grid gap-2 md:grid-cols-2 lg:grid-cols-3"}>
+            <div
+              className={
+                compact || ctxAutoOpen !== null
+                  ? "space-y-2"
+                  : "grid gap-2 md:grid-cols-2 lg:grid-cols-3"
+              }
+            >
               {items.map((it) => (
                 <div
                   key={it.term}

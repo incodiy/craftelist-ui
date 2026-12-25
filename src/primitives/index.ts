@@ -21,6 +21,7 @@ export * from "./UserMenu";
 export * from "./CraftSelect";
 export * from "./CraftSlidingTabs";
 export * from "./CraftDateInput";
+export * from "./CraftTimeInput";
 export * from "./DetailDrawer";
 export * from "./InfoTooltip";
 export * from "./ItemThumbnail";
