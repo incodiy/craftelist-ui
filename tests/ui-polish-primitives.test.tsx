@@ -4,7 +4,9 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppFooter,
+  ConfirmDialog,
   ContextualGuideBanner,
+  DetailDrawer,
   GuideAutoCollapseContext,
   InfoTooltip,
   RowActions,
@@ -176,5 +178,30 @@ describe("DRY UI polish primitives", () => {
     render(<StatCard compact label="Total Peringatan" value={8} tone="danger" />);
     expect(screen.getByText("Total Peringatan")).toBeInTheDocument();
     expect(screen.getByText("8")).toBeInTheDocument();
+  });
+
+  it("portals DetailDrawer and ConfirmDialog to document.body with backdrop blur", () => {
+    const onClose = vi.fn();
+    render(
+      <div style={{ transform: "translateY(0)" }}>
+        <DetailDrawer open onClose={onClose} title="Detail Uji">
+          <p>Isi modal</p>
+        </DetailDrawer>
+        <ConfirmDialog
+          open
+          title="Konfirmasi Uji"
+          description="Lanjutkan?"
+          onConfirm={onClose}
+          onCancel={onClose}
+        />
+      </div>,
+    );
+    const dialogs = screen.getAllByRole("dialog");
+    expect(dialogs).toHaveLength(2);
+    for (const dlg of dialogs) {
+      expect(dlg.parentElement?.parentElement).toBe(document.body);
+      const backdrop = dlg.parentElement?.querySelector("button");
+      expect(backdrop?.className).toContain("backdrop-blur-sm");
+    }
   });
 });

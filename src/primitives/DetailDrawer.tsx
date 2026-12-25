@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export interface DetailDrawerProps {
@@ -16,8 +17,8 @@ export interface DetailDrawerProps {
 }
 
 /**
- * Accessible detail overlay used across tables to inspect full record details
- * and relational lineage without navigating away from list context.
+ * Accessible detail overlay portaled into `document.body` so it always centers
+ * against the true viewport and blurs the entire page (including sidebar/header).
  * Defaults to a centered modal popup (`variant="modal"`); also supports slide-over drawer.
  */
 export function DetailDrawer({
@@ -31,6 +32,12 @@ export function DetailDrawer({
   variant = "modal",
   children,
 }: DetailDrawerProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -45,13 +52,13 @@ export function DetailDrawer({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const isDrawer = variant === "drawer";
 
-  return (
+  return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex ${
+      className={`fixed inset-0 z-[100] flex ${
         isDrawer ? "justify-end" : "items-center justify-center p-4 sm:p-6"
       }`}
     >
@@ -59,7 +66,7 @@ export function DetailDrawer({
         type="button"
         aria-label="Tutup panel detail"
         onClick={onClose}
-        className="fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-sm transition-opacity"
       />
       <div
         role="dialog"
@@ -97,6 +104,7 @@ export function DetailDrawer({
           </footer>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

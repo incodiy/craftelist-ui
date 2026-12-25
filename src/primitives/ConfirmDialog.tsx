@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ActionButton } from "./ActionButton";
 
 export interface ConfirmDialogProps {
@@ -14,6 +16,10 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
+/**
+ * Accessible confirmation dialog portaled into `document.body` so it always centers
+ * cleanly against the full viewport with a full-screen blurred backdrop.
+ */
 export function ConfirmDialog({
   open,
   title,
@@ -25,17 +31,45 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  if (!open) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !loading) onCancel();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, loading, onCancel]);
+
+  if (!open || !mounted) {
     return null;
   }
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="glass-selective fixed inset-0 z-50 flex items-center justify-center p-4"
-    >
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+      <button
+        type="button"
+        aria-label="Tutup dialog konfirmasi"
+        disabled={loading}
+        onClick={onCancel}
+        className="fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-sm transition-opacity"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="craft-modal-enter relative z-10 w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_28px_72px_rgba(0,0,0,0.55)]"
+      >
         <h2 className="text-lg font-semibold text-[var(--text)]">{title}</h2>
         <p className="mt-2 text-sm text-[var(--text-muted)]">{description}</p>
         <div className="mt-5 flex justify-end gap-2">
@@ -51,6 +85,7 @@ export function ConfirmDialog({
           </ActionButton>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
