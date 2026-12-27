@@ -20,6 +20,7 @@ export {
   ExternalLink,
   Eye,
   FileSpreadsheet,
+  FileText,
   Filter,
   Flame,
   HelpCircle,
