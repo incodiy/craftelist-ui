@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface SlidingTabItem<T extends string = string> {
   id: T;
   label: string;
+  icon?: ReactNode;
   badge?: string | number;
 }
 
@@ -13,6 +14,8 @@ export interface CraftSlidingTabsProps<T extends string = string> {
   activeId: T;
   ariaLabel?: string;
   onChange: (id: T) => void;
+  /** Visual density: `"pill"` (default, matches `/settings/payment-gateway`) or `"default"`. */
+  variant?: "pill" | "default";
   className?: string;
 }
 
@@ -31,8 +34,10 @@ export function CraftSlidingTabs<T extends string = string>({
   activeId,
   ariaLabel = "Navigasi Tab",
   onChange,
+  variant = "pill",
   className = "",
 }: CraftSlidingTabsProps<T>) {
+  const isPill = variant === "pill";
   const containerRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -66,7 +71,9 @@ export function CraftSlidingTabs<T extends string = string>({
       role="tablist"
       aria-label={ariaLabel}
       onMouseLeave={() => setIsHovering(false)}
-      className={`relative inline-flex max-w-full flex-wrap items-center gap-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 p-1.5 shadow-[0_2px_10px_rgba(35,23,18,0.06)] backdrop-blur-sm ${className}`.trim()}
+      className={`relative inline-flex max-w-full flex-wrap items-center gap-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] ${
+        isPill ? "p-1" : "bg-[var(--surface)]/90 p-1.5 shadow-[0_2px_10px_rgba(35,23,18,0.06)] backdrop-blur-sm"
+      } ${className}`.trim()}
     >
       {/* Liquid gliding hover highlight */}
       <span
@@ -78,7 +85,9 @@ export function CraftSlidingTabs<T extends string = string>({
           transition:
             "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",
         }}
-        className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-[color-mix(in_srgb,var(--primary)_16%,var(--surface-elevated))] ring-1 ring-[var(--primary)]/25"
+        className={`pointer-events-none absolute left-0 rounded-xl bg-[color-mix(in_srgb,var(--primary)_14%,var(--surface-elevated))] ring-1 ring-[var(--primary)]/20 ${
+          isPill ? "top-1 bottom-1" : "top-1.5 bottom-1.5"
+        }`}
       />
 
       {/* Gliding active tab pill */}
@@ -91,7 +100,9 @@ export function CraftSlidingTabs<T extends string = string>({
           transition:
             "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease",
         }}
-        className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-[var(--primary)] shadow-[0_6px_18px_rgba(196,120,70,0.32)]"
+        className={`pointer-events-none absolute left-0 rounded-xl bg-[var(--primary)] shadow-sm ${
+          isPill ? "top-1 bottom-1" : "top-1.5 bottom-1.5"
+        }`}
       />
 
       {tabs.map((t) => {
@@ -109,18 +120,21 @@ export function CraftSlidingTabs<T extends string = string>({
             onFocus={() => handleHover(t.id)}
             onBlur={() => setIsHovering(false)}
             onClick={() => onChange(t.id)}
-            className={`relative z-10 inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/50 ${
+            className={`relative z-10 inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/50 ${
+              isPill ? "min-h-9 py-1.5 text-xs font-bold" : "py-2 text-sm font-semibold"
+            } ${
               active
                 ? "text-[var(--primary-fg)]"
-                : "text-[var(--text)] hover:text-[var(--primary)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
+            {t.icon ? <span className="shrink-0">{t.icon}</span> : null}
             <span>{t.label}</span>
             {t.badge !== undefined ? (
               <span
                 className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                   active
-                    ? "bg-white/20 text-[var(--primary-fg)]"
+                    ? "bg-[var(--primary-fg)]/20 text-[var(--primary-fg)]"
                     : "bg-[var(--surface-elevated)] text-[var(--text-muted)]"
                 }`}
               >

@@ -4,6 +4,8 @@ export * from "../security/sanitizeHtml";
 
 // Shared primitives (RSC-safe + "use client", zero @incodiy/* bundle weight)
 export * from "./SurfaceCard";
+export * from "./SectionCard";
+export * from "./FeedbackBanner";
 export * from "./StatusBadge";
 export * from "./SkeletonBlock";
 export * from "./MoneyText";
