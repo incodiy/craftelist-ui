@@ -306,9 +306,11 @@ export {
 
 export {
   AssetUsageModal as CraftAssetUsageModal,
+  AssetVersionModal as CraftAssetVersionModal,
   BulkActionBar as CraftBulkActionBar,
   FileUploadZone as CraftFileUploadZone,
   MediaPickerModal as CraftMediaPickerModal,
+  MultiImageGallery as CraftMultiImageGallery,
   MediaCard as CraftMediaCard,
   ImageStudioModal as CraftImageStudioModal,
   downloadBatchAsZip,
