@@ -23,6 +23,7 @@ export * from "./CraftSlidingTabs";
 export * from "./CraftDateInput";
 export * from "./CraftTimeInput";
 export * from "./DetailDrawer";
+export * from "./DetailKeyValueGrid";
 export * from "./InfoTooltip";
 export * from "./ItemThumbnail";
 export * from "./ContextualGuideBanner";
