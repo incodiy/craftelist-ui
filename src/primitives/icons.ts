@@ -1,5 +1,6 @@
 // Shared Lucide icon re-exports (DRY single dependency via @craftelist/ui)
 export {
+  Activity,
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
@@ -19,6 +20,7 @@ export {
   Download,
   ExternalLink,
   Eye,
+  EyeOff,
   FileSpreadsheet,
   FileText,
   Film,
@@ -29,7 +31,9 @@ export {
   HelpCircle,
   History,
   Info,
+  KeyRound,
   Layers,
+  Lock,
   Map,
   MapPin,
   Monitor,
@@ -49,6 +53,7 @@ export {
   ReceiptText,
   RefreshCw,
   RotateCcw,
+  Save,
   Search,
   Send,
   ShieldAlert,
@@ -67,4 +72,5 @@ export {
   Wallet,
   X,
   XCircle,
+  Zap,
 } from "lucide-react";
