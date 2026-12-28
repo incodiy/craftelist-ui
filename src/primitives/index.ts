@@ -16,6 +16,7 @@ export * from "./OfflineStatusBanner";
 export * from "./ConfirmDialog";
 export * from "./DynamicMasterSelect";
 export * from "./ThemeToggle";
+export * from "./brand-contrast";
 export * from "./StatCard";
 export * from "./RowActions";
 export * from "./AppFooter";

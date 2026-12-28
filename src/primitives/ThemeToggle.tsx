@@ -12,6 +12,7 @@ export interface ThemeToggleProps {
   initialTheme?: CraftelistTheme;
   compact?: boolean;
   enableShortcut?: boolean;
+  cookieName?: string;
   onChange?: (theme: CraftelistTheme) => void;
 }
 
@@ -21,11 +22,14 @@ export function resolveThemePreference(pref: CraftelistThemePreference): Craftel
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function applyThemePreference(pref: CraftelistThemePreference): CraftelistTheme {
+export function applyThemePreference(
+  pref: CraftelistThemePreference,
+  cookieName: string = THEME_COOKIE_NAME,
+): CraftelistTheme {
   const resolved = resolveThemePreference(pref);
   if (typeof document !== "undefined") {
     document.documentElement.setAttribute("data-theme", resolved);
-    document.cookie = `${THEME_COOKIE_NAME}=${pref}; Path=/; SameSite=Lax; Max-Age=31536000`;
+    document.cookie = `${cookieName}=${pref}; Path=/; SameSite=Lax; Max-Age=31536000`;
   }
   return resolved;
 }
@@ -34,6 +38,7 @@ export function ThemeToggle({
   initialTheme = "light",
   compact = true,
   enableShortcut = true,
+  cookieName = THEME_COOKIE_NAME,
   onChange,
 }: ThemeToggleProps) {
   const [theme, setTheme] = useState<CraftelistTheme>(initialTheme);
@@ -41,7 +46,7 @@ export function ThemeToggle({
   const toggle = () => {
     const next: CraftelistTheme = theme === "light" ? "dark" : "light";
     setTheme(next);
-    applyThemePreference(next);
+    applyThemePreference(next, cookieName);
     onChange?.(next);
   };
 
@@ -52,7 +57,7 @@ export function ThemeToggle({
         e.preventDefault();
         setTheme((prev) => {
           const next: CraftelistTheme = prev === "light" ? "dark" : "light";
-          applyThemePreference(next);
+          applyThemePreference(next, cookieName);
           onChange?.(next);
           return next;
         });
@@ -60,7 +65,7 @@ export function ThemeToggle({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enableShortcut, onChange]);
+  }, [enableShortcut, cookieName, onChange]);
 
   const isDark = theme === "dark";
   const label = isDark ? "Aktifkan mode terang (Ctrl+Shift+L)" : "Aktifkan mode gelap (Ctrl+Shift+L)";
@@ -112,9 +117,11 @@ export function ThemeToggle({
 
 export function ThemeModeSegmented({
   value,
+  cookieName = THEME_COOKIE_NAME,
   onChange,
 }: {
   value: CraftelistThemePreference;
+  cookieName?: string;
   onChange: (pref: CraftelistThemePreference) => void;
 }) {
   const options: Array<{ id: CraftelistThemePreference; label: string; Icon: typeof Sun }> = [
@@ -137,7 +144,7 @@ export function ThemeModeSegmented({
             type="button"
             aria-pressed={active}
             onClick={() => {
-              applyThemePreference(id);
+              applyThemePreference(id, cookieName);
               onChange(id);
             }}
             className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
