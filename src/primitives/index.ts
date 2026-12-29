@@ -29,5 +29,6 @@ export * from "./DetailDrawer";
 export * from "./DetailKeyValueGrid";
 export * from "./InfoTooltip";
 export * from "./ItemThumbnail";
+export * from "./PriceRangeBar";
 export * from "./ContextualGuideBanner";
 export * from "./icons";
