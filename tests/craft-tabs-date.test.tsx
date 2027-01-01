@@ -27,6 +27,39 @@ describe("CraftSlidingTabs", () => {
     fireEvent.click(tabB);
     expect(onChange).toHaveBeenCalledWith("b");
   });
+
+  it("isolates horizontal scroll outside the pill track to prevent scrollbar clipping", () => {
+    const { rerender } = render(
+      <CraftSlidingTabs
+        tabs={[
+          { id: "settlements", label: "Settlement Gateway (0)" },
+          { id: "clearing", label: "Clearing Belum Cair (0)" },
+          { id: "ar", label: "Piutang B2B (AR)" },
+        ]}
+        activeId="ar"
+        onChange={vi.fn()}
+      />,
+    );
+
+    const tablist = screen.getByRole("tablist");
+    expect(tablist.className).toContain("overflow-hidden");
+    expect(tablist.className).not.toContain("overflow-x-auto");
+    expect(tablist.parentElement?.className).toContain("overflow-x-auto");
+
+    // Dynamic label update must re-render cleanly without clipping class regression.
+    rerender(
+      <CraftSlidingTabs
+        tabs={[
+          { id: "settlements", label: "Settlement Gateway (12)" },
+          { id: "clearing", label: "Clearing Belum Cair (4)" },
+          { id: "ar", label: "Piutang B2B (AR)" },
+        ]}
+        activeId="ar"
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "Settlement Gateway (12)" })).toBeTruthy();
+  });
 });
 
 describe("CraftDateInput", () => {
